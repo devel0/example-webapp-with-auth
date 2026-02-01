@@ -265,7 +265,7 @@ public class AuthService : IAuthService
 
         var quser = httpContext.User;
 
-        if (quser is not null)
+        if (quser is not null && !httpContext.Response.Headers.IsReadOnly)
         {
             var refreshToken = jwtService.GetRefreshTokenFromHttpRequest(httpContext.Request);
             if (refreshToken is null)
