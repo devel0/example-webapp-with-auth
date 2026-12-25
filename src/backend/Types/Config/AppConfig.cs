@@ -54,6 +54,11 @@ public class AppConfig
 
         public string HostName { get; set; } = "";
 
+        /// <summary>
+        /// ip address of proxy if any to enable parsing of X-Real-IP header
+        /// </summary>
+        public string ProxyIp { get; set; }
+
     }
 
     /// <summary>

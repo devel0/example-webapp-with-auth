@@ -79,12 +79,12 @@ public class FakeService : IFakeService
                         if (appConfig.FakeDataSet.SaveToCsvPathfilename is not null)
                         {
                             var writer = new StreamWriter(appConfig.FakeDataSet.SaveToCsvPathfilename);
-                            csvWrite = new CsvWriter(writer, CultureInfo.InvariantCulture);
+                            csvWrite = CsvWriter.Create(writer);
                         }
                         else if (appConfig.FakeDataSet.LoadFromCsvPathfilename is not null)
                         {
                             var reader = new StreamReader(appConfig.FakeDataSet.LoadFromCsvPathfilename);
-                            csvRead = new CsvReader(reader, CultureInfo.InvariantCulture);
+                            csvRead = CsvReader.Create(reader);
                         }
 
                         Stopwatch sw = new();

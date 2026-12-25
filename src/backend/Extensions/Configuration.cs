@@ -18,7 +18,7 @@ public static partial class Extensions
     /// <summary>
     /// Performs sanity check on configuration variables.
     /// </summary>
-    public static void SanityCheck(this IConfiguration configuration)
+    public static AppConfig SanityCheck(this IConfiguration configuration)
     {
         var appConfig = configuration.GetAppConfig();
 
@@ -28,6 +28,8 @@ public static partial class Extensions
 
         if (accessTokenDurationSeconds >= refreshTokenDurationSeconds)
             throw new Exception($"access token duration must less than refresh token duration");
+
+        return appConfig;
     }
 
     public static void SetConfigVar(this IConfiguration configuration, string path, string value)
