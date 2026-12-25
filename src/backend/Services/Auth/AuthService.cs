@@ -1006,7 +1006,7 @@ public class AuthService : IAuthService
                 new NetworkCredential(emailServerUsername, emailServerPassword),
                 cancellationToken);
 
-            await client.SendAsync(msg, cancellationToken);
+            await client.SendAsync(new FormatOptions { }, (MailKit.ISendRequest)msg, cancellationToken);
 
             await client.DisconnectAsync(quit: true, cancellationToken);
         }

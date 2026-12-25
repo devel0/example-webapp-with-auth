@@ -259,7 +259,7 @@ public class AuthController : ControllerBase
     public async Task<ActionResult> ResetLostPassword(string? email, string? token, string? resetPassword, int? version)
     {
         if (email is null)
-            throw new BadHttpRequestException("Email address required.");
+            throw new BadHttpRequestException($"Email address required. ( your ip: )");
 
         var res = await authService.ResetLostPasswordRequestAsync(
             email,

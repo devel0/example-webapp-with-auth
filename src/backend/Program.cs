@@ -45,6 +45,13 @@ builder.Services.AddHostedService<WorkerMainService>();
 // setup default roles admin, user, advanced
 builder.Services.SetupRoles();
 
+// setup proxy for forward headers
+var cfg = builder.Configuration.GetAppConfig();
+if (cfg.Server.ProxyIp is not null)
+{
+    builder.SetupProxy(cfg.Server.ProxyIp);
+}
+
 // add controllers
 builder.SetupControllers();
 
@@ -108,6 +115,12 @@ app.UseAuthorization();
 
 // asp net core minimal apis configuration
 app.ConfigApis();
+
+if (cfg.Server.ProxyIp is not null)
+{
+    // enable parsing of X-Real-IP from proxy
+    app.UseForwardedHeaders();
+}
 
 // add endpoints controller related
 app.MapControllers(); 
