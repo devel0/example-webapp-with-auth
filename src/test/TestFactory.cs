@@ -52,17 +52,26 @@ public class TestFactory : IDisposable
                 .StripBegin("Database=");
 
             if (dropDb)
+            {
+                NpgsqlConnection.ClearAllPools();
+                // Or only for one connection string:
+                using (var conn = new NpgsqlConnection(UnitTestConnectionString))
+                {
+                    NpgsqlConnection.ClearPool(conn);
+                }
+
                 await DropDbAsync(cancellationToken);
+            }
         }
 
         // setting this config var cause the connection string database to another given name
         // Environment.SetEnvironmentVariable(CONFIG_KEY_AppConfig_IsUnitTest.Replace(":", "__"), "true");
 
-        Factory = new WebApplicationFactory<Program>();        
+        Factory = new WebApplicationFactory<Program>();
 
         Client = Factory.CreateClient();
 
-        ServiceScope = Factory.Services.CreateScope();        
+        ServiceScope = Factory.Services.CreateScope();
 
         return Client;
     }
@@ -76,7 +85,7 @@ public class TestFactory : IDisposable
 
         await using var dataSource = NpgsqlDataSource.Create(PostgresDbConnectionString);
 
-        await using var cmd = dataSource.CreateCommand($"DROP DATABASE IF EXISTS \"{UnitTestDbName}\" WITH (FORCE)");        
+        await using var cmd = dataSource.CreateCommand($"DROP DATABASE IF EXISTS \"{UnitTestDbName}\" WITH (FORCE)");
 
         await cmd.ExecuteNonQueryAsync(cancellationToken);
 
@@ -86,7 +95,7 @@ public class TestFactory : IDisposable
     }
 
     public void Dispose()
-    {        
+    {
         Factory?.Dispose();
     }
 
