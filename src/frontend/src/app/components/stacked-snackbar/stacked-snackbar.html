@@ -1,8 +1,16 @@
-<div class="snackbar-stack">    
+<div class="snackbar-stack">
+
+    @let snacks = snackService.snacks$ | async;
+
+    @if (snacks != null)
+    {    
 
     @for (snack of snacks; track snack.message) {
 
-    <div [class]="['snackbar-item',snack.className]">
+    <div
+        [class]="snackClasses(snack)"
+        (mouseenter)="snackMouseEntered(snack)"
+        (mouseleave)="snackMouseLeave(snack)">
 
         <div class="snackbar-title">
             <mat-icon>
@@ -21,6 +29,8 @@
         }
 
     </div>
+
+    }
 
     }
 

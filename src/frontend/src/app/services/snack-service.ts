@@ -1,47 +1,73 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, inject, Injectable } from '@angular/core';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 
 export interface SnackNfo {
   matIcon?: string,
   title: string,
   message?: string,
-  className: string | null
+  className: string | null,
+  mouseInside?: boolean
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class SnackService {
-  snacks: SnackNfo[] = []
+  private snacks = new BehaviorSubject<SnackNfo[]>([])
+  snacks$ = this.snacks.asObservable()
+
+  constructor() {
+
+  }
 
   show(props: { title: string, message?: string, duration?: number, className?: string, matIcon?: string }) {
     const { title, message, duration, className, matIcon } = props
 
-    this.snacks.push({
+    this.snacks.next([...this.snacks.value, {
       title,
       message,
       className: className ?? null,
       matIcon
-    })
+    }])
 
-    setTimeout(() => {
-      this.snacks.shift()
+    setTimeout(async () => {
+      const q = await firstValueFrom(this.snacks$)
+
+      if (q.length > 0) {
+        const snack = q[0]
+        if (snack.mouseInside) return
+      }
+
+      q.shift()
+
+      this.snacks.next(q)
     }, duration ?? 3000)
   }
 
-  showError(title: string, message?: string) {
-    this.show({ title, message, duration: 3000, className: 'snack-error', matIcon: 'dangerous' })
+  async removeAsync(snack: SnackNfo) {
+    const q = await firstValueFrom(this.snacks)
+
+    const idx = q.indexOf(snack)
+    if (idx !== -1) {
+      q.splice(idx, 1)
+      this.snacks.next(q)
+    }
   }
 
-  showWarning(title: string, message?: string) {
-    this.show({ title, message, duration: 3000, className: 'snack-warning', matIcon: 'warning' })
+  showError(title: string, message?: string, duration = 3000) {
+    this.show({ title, message, duration, className: 'snack-error', matIcon: 'dangerous' })
   }
 
-  showInfo(title: string, message?: string) {
-    this.show({ title, message, duration: 2000, className: 'snack-info', matIcon: 'info' })
+  showWarning(title: string, message?: string, duration = 3000) {
+    this.show({ title, message, duration, className: 'snack-warning', matIcon: 'warning' })
   }
 
-  showSuccess(title: string, message?: string) {
-    this.show({ title, message, duration: 2000, className: 'snack-success', matIcon: 'check_circle' })
+  showInfo(title: string, message?: string, duration = 2000) {
+    this.show({ title, message, duration, className: 'snack-info', matIcon: 'info' })
+  }
+
+  showSuccess(title: string, message?: string, duration = 2000) {
+    this.show({ title, message, duration, className: 'snack-success', matIcon: 'check_circle' })
   }
 
 }
